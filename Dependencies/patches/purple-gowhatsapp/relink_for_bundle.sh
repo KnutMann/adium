@@ -16,13 +16,13 @@
 # through a table where the encoding was never set, and its German comes out transliterated to
 # ASCII. Everything in the bundle has to agree on libintl.framework.
 #
-# Usage: relink_for_bundle.sh [path-to-built-libwhatsmeow.dylib]
+# Usage: relink_for_bundle.sh [path-to-built-libwhatsmeow.so]
 #        Defaults to the usual cmake output location.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-DYLIB="${1:-$ROOT/Dependencies/source/purple-gowhatsapp/build/glue/libwhatsmeow.dylib}"
+DYLIB="${1:-$ROOT/Dependencies/source/purple-gowhatsapp/build/glue/libwhatsmeow.so}"
 DEST="$ROOT/PurplePlugins/libwhatsmeow.so"
 
 [ -f "$DYLIB" ] || { echo "not a file: $DYLIB" >&2; exit 1; }
@@ -46,6 +46,7 @@ relink() {
 relink "$BUILD/libpurple.0.dylib"      "$FW/libpurple.framework/Versions/0/libpurple"
 relink "$BUILD/libglib-2.0.0.dylib"    "$FW/libglib.framework/Versions/2.0.0/libglib"
 relink "$BUILD/libgobject-2.0.0.dylib" "$FW/libgobject.framework/Versions/2.0.0/libgobject"
+relink "$BUILD/libgmodule-2.0.0.dylib" "$FW/libgmodule.framework/Versions/2.0.0/libgmodule"
 
 # Homebrew's copies of libraries Adium bundles itself.
 # Two rules each: the prefix, which is what the plugin records once

@@ -1,6 +1,6 @@
 diff --git a/.github/workflows/linux-arm.yml b/.github/workflows/linux-arm.yml
 deleted file mode 100644
-index 872685a..0000000
+index 18edd2d..0000000
 --- a/.github/workflows/linux-arm.yml
 +++ /dev/null
 @@ -1,46 +0,0 @@
@@ -27,7 +27,7 @@ index 872685a..0000000
 -        
 -    - uses: actions/setup-go@v6
 -      with:
--        go-version: '>=1.27.1'
+-        go-version: '>=1.27.2'
 -        
 -    - name: make
 -      run: |
@@ -51,211 +51,130 @@ index 872685a..0000000
 -        allowUpdates: true
 -        artifactErrorsFailBuild: true
 diff --git a/.github/workflows/linux.yml b/.github/workflows/linux.yml
-index ec428b3..97ac61a 100644
+deleted file mode 100644
+index b7a2bb7..0000000
 --- a/.github/workflows/linux.yml
-+++ b/.github/workflows/linux.yml
-@@ -2,6 +2,8 @@ name: Linux
- on:
-   push:
-     branches: [whatsmeow]
-+  pull_request:
-+    branches: [whatsmeow]
- 
- jobs:
-   build:
-@@ -21,7 +23,7 @@ jobs:
-         
-     - uses: actions/setup-go@v6
-       with:
--        go-version: '>=1.27.1'
-+        go-version: '>=1.26.0'
-         
-     - name: make
-       run: |
++++ /dev/null
+@@ -1,46 +0,0 @@
+-name: Linux
+-on:
+-  push:
+-    branches: [whatsmeow]
+-
+-jobs:
+-  build:
+-    runs-on: ubuntu-22.04
+-    steps:
+-    - name: install deps
+-      run: |
+-        sudo apt update
+-        sudo apt install -y libglib2.0-dev libopusfile-dev
+-        # We only need these to build, not to run.  Skip the dependency check.
+-        sudo apt download libpurple0 libpurple-dev libgdk-pixbuf2.0-dev
+-        sudo dpkg --force-depends -i libpurple0*.deb libpurple-dev*.deb libgdk-pixbuf2.0-dev*.deb
+-
+-    - uses: actions/checkout@v4
+-      with:
+-        submodules: recursive
+-        
+-    - uses: actions/setup-go@v6
+-      with:
+-        go-version: '>=1.27.2'
+-        
+-    - name: make
+-      run: |
+-        cmake -B build -S .
+-        cmake --build build
+-        cpack -G DEB -B build --config build/CPackConfig.cmake
+-
+-    - name: Prepare Release Info
+-      run: |
+-        COMMIT_DATE=$(git log -1 --date=format:'%Y%m%d' --format='%ad')
+-        echo "COMMIT_DATE=$COMMIT_DATE" >> "$GITHUB_ENV"
+-        PLUGIN_VERSION=$(cat VERSION)
+-        echo "PLUGIN_VERSION=$PLUGIN_VERSION" >> "$GITHUB_ENV"
+-       
+-    - name: release nightly
+-      uses: ncipollo/release-action@v1
+-      with:
+-        artifacts: build/*.deb
+-        tag: nightly-${{ env.COMMIT_DATE }}
+-        name: Nightly ${{ env.COMMIT_DATE }}
+-        allowUpdates: true
+-        artifactErrorsFailBuild: true
 diff --git a/.github/workflows/windows.yml b/.github/workflows/windows.yml
-index 0053ff1..b94eca0 100644
+deleted file mode 100644
+index ca9cbae..0000000
 --- a/.github/workflows/windows.yml
-+++ b/.github/workflows/windows.yml
-@@ -2,6 +2,8 @@ name: Windows
- on:
-   push:
-     branches: [whatsmeow]
-+  pull_request:
-+    branches: [whatsmeow]
- 
- jobs:
-   build:
-@@ -13,7 +15,7 @@ jobs:
- 
-     - uses: actions/setup-go@v6
-       with:
--        go-version: '1.27.1' # I want latest, but I need to select some arbitrary version for installing the 32bit variant, see https://github.com/actions/setup-go/issues/347#issuecomment-1699466025
-+        go-version: '1.26.5' # I want latest, but I need to select some arbitrary version for installing the 32bit variant, see https://github.com/actions/setup-go/issues/347#issuecomment-1699466025
-         architecture: x32
- 
-     - name: Install x86 GCC
-diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 9b26ee9..70e0f71 100644
---- a/CHANGELOG.md
-+++ b/CHANGELOG.md
-@@ -1,3 +1,29 @@
-+# 1.26.0
-+
-+* Update: Depend on whatsmeow v0.0.0-20260909164725-b25a56d63729.
-+* Feature: Changes to a contact's name are now considered.
-+* Change: On MacOS builds, images of all types are being inlined unconditionally (was: account setting).
-+
-+# 1.25.0
-+
-+* Update: Depend on whatsmeow v0.0.0-20260730092514-662ad1dc6900.
-+* Feature: Typing notifications are being sent.
-+* Feature: Newsletter are ignored by default, configurable via account setting `ignore-newsletters`.
-+* Feature: Images of all types can be inlined vie account setting `inline-all-images`.
-+* Feature: Creation of symbolic links in the auto-downloader can be disabled via the account setting `attachment-symlink`.
-+* Change: A PNG image is now sent as an image message (was: document message).
-+* Change: The destination dialogue for an incoming document message suggests the sender-supplied file-name (was: use hash).
-+
-+# 1.24.0
-+
-+* Update: Depend on whatsmeow v0.0.0-20260630180629-b572e5bcb92b.
-+
-+# 1.23.0
-+
-+* Update: Depend on whatsmeow v0.0.0-20260416104156-3ff20cd3462a.
-+* Feature: Can be built on MacOS.
-+* Feature: Mentions are now resolved.
-+
- # 1.22.0
- 
- * Update: Depends on whatsmeow v0.0.0-20260327181659-02ec817e7cf4.
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0c9a9a6..b4b9670 100644
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
-@@ -1,56 +1,56 @@
--﻿cmake_minimum_required(VERSION 3.16...3.24)
++++ /dev/null
+@@ -1,65 +0,0 @@
+-name: Windows
+-on:
+-  push:
+-    branches: [whatsmeow]
 -
--project("purple-whatsmeow" C)
+-jobs:
+-  build:
+-    runs-on: windows-2022
+-    steps:
+-    - uses: actions/checkout@v4
+-      with:
+-        submodules: recursive
 -
--# TODO: add support for
--# find_package(OpusFile CONFIG REQUIRED)
--# target_link_libraries(main PRIVATE OpusFile::opusfile)
--find_package(PkgConfig QUIET)
--if (${PKG_CONFIG_FOUND})
--    pkg_check_modules(PIXBUF gdk-pixbuf-2.0)
--    pkg_check_modules(OPUSFILE opusfile)
--    if (OPUSFILE_LINK_LIBRARIES MATCHES "\\.a$")
--        # a static opusfile does not pull in its private dependencies (opus, ogg) automatically
--        find_library(OPUS_LIB opus HINTS ${OPUSFILE_LIBRARY_DIRS})
--        find_library(OGG_LIB ogg HINTS ${OPUSFILE_LIBRARY_DIRS})
--        if (OPUS_LIB AND OGG_LIB)
--            list(APPEND OPUSFILE_LINK_LIBRARIES ${OPUS_LIB} ${OGG_LIB})
--        endif()
--    endif()
--endif()
--if (NOT "${OPUSFILE_FOUND}")
--    message(STATUS "opusfile not found via pkg-config, trying file-based search...")
--    find_path(OPUSFILE_INCLUDE_DIR opusfile.h PATH_SUFFIXES opus)
--    find_path(OGG_INCLUDE_DIR ogg/ogg.h)
--    if (OPUSFILE_INCLUDE_DIR AND OGG_INCLUDE_DIR)
--        set(OPUSFILE_INCLUDE_DIRS ${OPUSFILE_INCLUDE_DIR} ${OPUSFILE_INCLUDE_DIR}/opus ${OGG_INCLUDE_DIR})
--    endif()
--    find_library(OPUSFILE_LIB opusfile)
--    find_library(OPUS_LIB opus)
--    find_library(OGG_LIB ogg)
--    if (OPUSFILE_LIB AND OPUS_LIB AND OGG_LIB)
--        set(OPUSFILE_LINK_LIBRARIES ${OPUSFILE_LIB} ${OPUS_LIB} ${OGG_LIB})
--    endif()
--endif()
+-    - uses: actions/setup-go@v6
+-      with:
+-        go-version: '1.27.2' # I want latest, but I need to select some arbitrary version for installing the 32bit variant, see https://github.com/actions/setup-go/issues/347#issuecomment-1699466025
+-        architecture: x32
 -
--set(Purple_DIR "scripts/purple-cmake" CACHE PATH "Where to find purple-config.cmake")
--find_package(Purple REQUIRED)
+-    - name: Install x86 GCC
+-      run: C:\msys64\usr\bin\pacman.exe --sync --needed --noconfirm mingw-w64-i686-gcc mingw-w64-i686-gcc
 -
--message(STATUS "PURPLE_INCLUDE_DIRS: ${PURPLE_INCLUDE_DIRS}")
--message(STATUS "PURPLE_LIBRARY_DIRS: ${PURPLE_LIBRARY_DIRS}")
--message(STATUS "PURPLE_LIBRARIES: ${PURPLE_LIBRARIES}")
--message(STATUS "PURPLE_PLUGIN_DIR: ${PURPLE_PLUGIN_DIR}")
--message(STATUS "PURPLE_DATA_DIR: ${PURPLE_DATA_DIR}")
--message(STATUS "PIXBUF_INCLUDE_DIRS: ${PIXBUF_INCLUDE_DIRS}") # might be supplied by either PkgConfig or Purple on win32
--message(STATUS "OPUSFILE_INCLUDE_DIRS: ${OPUSFILE_INCLUDE_DIRS}")
--message(STATUS "OPUSFILE_LINK_LIBRARIES: ${OPUSFILE_LINK_LIBRARIES}")
+-    - name: Add x86 GCC to PATH
+-      shell: pwsh
+-      run: echo "C:\msys64\mingw32\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 -
--# read version string from file
--file(READ "${CMAKE_SOURCE_DIR}/VERSION" VERSION)
+-    - name: Install recent CMake
+-      uses: ssrobins/install-cmake@v1
 -
--include(scripts/go.cmake)
--add_subdirectory(glue)
+-    - name: vcpkg
+-      uses: johnwason/vcpkg-action@v6
+-      with:
+-        pkgs: opusfile
+-        triplet: 'x86-mingw-static'
+-        token: ${{ github.token }}
 -
--install(DIRECTORY "assets/pixmaps" DESTINATION "${PURPLE_DATA_DIR}" FILES_MATCHING PATTERN "*.png")
+-    - name: Configure
+-      run: cmake -DCMAKE_TOOLCHAIN_FILE="${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake" -DCMAKE_BUILD_TYPE=Debug -DVCPKG_TARGET_TRIPLET=x86-mingw-static -DVCPKG_MANIFEST_MODE=OFF -S . -B build -G "MSYS Makefiles"
 -
--include(scripts/cpack.cmake)
-+﻿cmake_minimum_required(VERSION 3.16...3.24)
-+
-+project("purple-whatsmeow" C)
-+
-+# TODO: add support for
-+# find_package(OpusFile CONFIG REQUIRED)
-+# target_link_libraries(main PRIVATE OpusFile::opusfile)
-+find_package(PkgConfig QUIET)
-+if (${PKG_CONFIG_FOUND})
-+    pkg_check_modules(PIXBUF gdk-pixbuf-2.0)
-+    pkg_check_modules(OPUSFILE opusfile)
-+    if (OPUSFILE_LINK_LIBRARIES MATCHES "\\.a$")
-+        # a static opusfile does not pull in its private dependencies (opus, ogg) automatically
-+        find_library(OPUS_LIB opus HINTS ${OPUSFILE_LIBRARY_DIRS})
-+        find_library(OGG_LIB ogg HINTS ${OPUSFILE_LIBRARY_DIRS})
-+        if (OPUS_LIB AND OGG_LIB)
-+            list(APPEND OPUSFILE_LINK_LIBRARIES ${OPUS_LIB} ${OGG_LIB})
-+        endif()
-+    endif()
-+endif()
-+if (NOT "${OPUSFILE_FOUND}")
-+    message(STATUS "opusfile not found via pkg-config, trying file-based search...")
-+    find_path(OPUSFILE_INCLUDE_DIR opusfile.h PATH_SUFFIXES opus)
-+    find_path(OGG_INCLUDE_DIR ogg/ogg.h)
-+    if (OPUSFILE_INCLUDE_DIR AND OGG_INCLUDE_DIR)
-+        set(OPUSFILE_INCLUDE_DIRS ${OPUSFILE_INCLUDE_DIR} ${OPUSFILE_INCLUDE_DIR}/opus ${OGG_INCLUDE_DIR})
-+    endif()
-+    find_library(OPUSFILE_LIB opusfile)
-+    find_library(OPUS_LIB opus)
-+    find_library(OGG_LIB ogg)
-+    if (OPUSFILE_LIB AND OPUS_LIB AND OGG_LIB)
-+        set(OPUSFILE_LINK_LIBRARIES ${OPUSFILE_LIB} ${OPUS_LIB} ${OGG_LIB})
-+    endif()
-+endif()
-+
-+set(Purple_DIR "scripts/purple-cmake" CACHE PATH "Where to find purple-config.cmake")
-+find_package(Purple REQUIRED)
-+
-+message(STATUS "PURPLE_INCLUDE_DIRS: ${PURPLE_INCLUDE_DIRS}")
-+message(STATUS "PURPLE_LIBRARY_DIRS: ${PURPLE_LIBRARY_DIRS}")
-+message(STATUS "PURPLE_LIBRARIES: ${PURPLE_LIBRARIES}")
-+message(STATUS "PURPLE_PLUGIN_DIR: ${PURPLE_PLUGIN_DIR}")
-+message(STATUS "PURPLE_DATA_DIR: ${PURPLE_DATA_DIR}")
-+message(STATUS "PIXBUF_INCLUDE_DIRS: ${PIXBUF_INCLUDE_DIRS}") # might be supplied by either PkgConfig or Purple on win32
-+message(STATUS "OPUSFILE_INCLUDE_DIRS: ${OPUSFILE_INCLUDE_DIRS}")
-+message(STATUS "OPUSFILE_LINK_LIBRARIES: ${OPUSFILE_LINK_LIBRARIES}")
-+
-+# read version string from file
-+file(READ "${CMAKE_SOURCE_DIR}/VERSION" VERSION)
-+
-+include(scripts/go.cmake)
-+add_subdirectory(glue)
-+
-+install(DIRECTORY "assets/pixmaps" DESTINATION "${PURPLE_DATA_DIR}" FILES_MATCHING PATTERN "*.png")
-+
-+include(scripts/cpack.cmake)
-diff --git a/VERSION b/VERSION
-index 80a81c0..bc58404 100644
---- a/VERSION
-+++ b/VERSION
-@@ -1 +1 @@
--1.22.0
-\ No newline at end of file
-+1.26.0
-\ No newline at end of file
+-    - name: Build
+-      run: cmake --build build
+-
+-    - name: Copy Binary with Debug Symbols
+-      run: cp build/glue/libwhatsmeow.dll libwhatsmeow-debug.dll
+-    
+-    - name: Strip Debug Symbols
+-      run: |
+-        strip --strip-all build/glue/libwhatsmeow.dll
+-        cp build/glue/libwhatsmeow.dll libwhatsmeow.dll
+-
+-    - name: Prepare Release Info
+-      run: |
+-        $COMMIT_DATE = (git log -1 --date=format:'%Y%m%d' --format='%ad')
+-        echo "COMMIT_DATE=$COMMIT_DATE" | Out-File -FilePath $Env:GITHUB_ENV -Append
+-
+-     # go list -m -f '{{.Version}}' go.mau.fi/whatsmeow | cut -d- -f 2
+-    
+-    - name: Create Nightly Release
+-      #if: contains(github.ref, 'tags/v')
+-      uses: ncipollo/release-action@v1
+-      with:
+-        artifacts: libwhatsmeow-debug.dll,libwhatsmeow.dll
+-        tag: nightly-${{ env.COMMIT_DATE }}
+-        name: Nightly ${{ env.COMMIT_DATE }}
+-        allowUpdates: true
+-        artifactErrorsFailBuild: true
 diff --git a/bridge.go b/bridge.go
-index 875ee04..f8929f4 100644
+index 4e88676..bfa4ef1 100644
 --- a/bridge.go
 +++ b/bridge.go
 @@ -119,6 +119,15 @@ func gowhatsapp_go_send_message(account *PurpleAccount, who *C.char, message *C.
@@ -361,10 +280,10 @@ index 875ee04..f8929f4 100644
  	} else {
  		purple_error(account, "Cannot get list of groups: Not connected.", ERROR_TRANSIENT)
  	}
-@@ -276,10 +323,17 @@ func gowhatsapp_go_get_contacts(account *PurpleAccount, flush C.int) {
- 						handler.log.Infof("Ignoring contact %s since they are on the blocklist.", jid.ToNonAD().String())
- 						continue
- 					}
+@@ -263,10 +310,17 @@ func gowhatsapp_go_get_contacts(account *PurpleAccount, flush C.int) {
+ 				handler.log.Warnf("Could not get contacts from store: %#v", err)
+ 			} else {
+ 				for jid, info := range contacts {
 +					if jid.Server == types.GroupServer {
 +						// the contact list is the suspected source; if it is, this says so
 +						handler.log.Warnf("GROUP JID IN CONTACT LIST: %s %#v", jid.String(), info)
@@ -381,7 +300,7 @@ index 875ee04..f8929f4 100644
  						remoteJid: C.CString(jid.ToNonAD().String()),
  					}
  					name := info.FullName
-@@ -297,6 +351,16 @@ func gowhatsapp_go_get_contacts(account *PurpleAccount, flush C.int) {
+@@ -284,6 +338,16 @@ func gowhatsapp_go_get_contacts(account *PurpleAccount, flush C.int) {
  					}
  					C.gowhatsapp_process_message_bridge(cmessage)
  				}
@@ -398,7 +317,7 @@ index 875ee04..f8929f4 100644
  				// send one "nil" contact to indicate end of list
  				cmessage := C.struct_gowhatsapp_message{
  					account:   account,
-@@ -440,6 +504,70 @@ func purple_display_text_message(account *PurpleAccount, remoteJid string, isGro
+@@ -427,6 +491,73 @@ func purple_display_text_message(account *PurpleAccount, remoteJid string, isGro
  	C.gowhatsapp_process_message_bridge(cmessage)
  }
  
@@ -410,7 +329,10 @@ index 875ee04..f8929f4 100644
 +func purple_display_history_message(account *PurpleAccount, remoteJid string, isGroup bool, senderJid string, pushName *string, timestamp time.Time, text string, id string, isHTML bool) {
 +	subtype := C.char(C.gowhatsapp_text_subtype_history)
 +	if isHTML {
++		// a media replay is a ready-made link at a file the live path already downloaded
 +		subtype = C.char(C.gowhatsapp_text_subtype_history_html)
++	} else {
++		text = escape_text(text)
 +	}
 +	cmessage := C.struct_gowhatsapp_message{
 +		account:   account,
@@ -469,7 +391,7 @@ index 875ee04..f8929f4 100644
  /*
   * This will display a system message.
   * For soft errors regarding a specific conversation.
-@@ -462,6 +590,20 @@ func purple_display_system_message(account *PurpleAccount, remoteJid string, isG
+@@ -449,6 +580,20 @@ func purple_display_system_message(account *PurpleAccount, remoteJid string, isG
   * Does work for individuals, not for groups.
   */
  func purple_update_name(account *PurpleAccount, remoteJid string, pushName string) {
@@ -586,7 +508,7 @@ index bf60767..dfb9399 100644
   * Choices for GOWHATSAPP_HANDLE_IMAGES_OPTION.
   */
 diff --git a/docs/SETTINGS.md b/docs/SETTINGS.md
-index f9b0bd9..c4ab3b5 100644
+index 98353fa..b5aa165 100644
 --- a/docs/SETTINGS.md
 +++ b/docs/SETTINGS.md
 @@ -23,6 +23,25 @@
@@ -613,10 +535,10 @@ index f9b0bd9..c4ab3b5 100644
 +  Fetched messages are shown as delayed messages carrying their ids, and the reactions and delivery state the phone remembers are reported through the `gowhatsapp-reaction` and `gowhatsapp-receipt` signals. Conversations the message cache knows are asked about from the newest message it holds; for the others the request names no message and asks for what came before now, which the phone may or may not answer. See `message-cache-size`.
 +  
  * `message-cache-size` int  
-   Stores a number (default: 0) of messages in local volatile memory. Cached messages are used to provide context when displaying reactions or quoting the message while replying to a specific message. See the [notes](./NOTES.md) for details on how to use the reply feature.  
+   Stores a number (default: 0) of messages in local volatile memory. Cached messages are used to provide context when displaying reactions, deleted messages, quoting the message while replying to a specific message and voting in polls. See the [notes](./NOTES.md) for details on how to use the reply feature.  
    Note: Cached messages are persisted to the purple home directory as `username.json`.
 diff --git a/glue/CMakeLists.txt b/glue/CMakeLists.txt
-index e303537..23d1c22 100644
+index a1d3538..b372ada 100644
 --- a/glue/CMakeLists.txt
 +++ b/glue/CMakeLists.txt
 @@ -13,10 +13,13 @@ add_library(${TARGET_NAME} SHARED
@@ -633,7 +555,7 @@ index e303537..23d1c22 100644
      "pixbuf.c"
      "pixbuf.h"
      "commands.c"
-@@ -32,8 +35,30 @@ if (WIN32 AND CMAKE_C_COMPILER_ID STREQUAL GNU AND CMAKE_C_COMPILER_VERSION VERS
+@@ -32,8 +35,31 @@ if (WIN32 AND CMAKE_C_COMPILER_ID STREQUAL GNU AND CMAKE_C_COMPILER_VERSION VERS
      target_link_options(${TARGET_NAME} PRIVATE "-static-libgcc")
  endif()
  if (APPLE)
@@ -656,15 +578,16 @@ index e303537..23d1c22 100644
 +        COMMAND install_name_tool
 +            -change "${PURPLE_LIBRARY_DIRS}/libpurple.0.dylib" "@executable_path/../Frameworks/libpurple.framework/Versions/0/libpurple"
 +            -change "${PURPLE_LIBRARY_DIRS}/libglib-2.0.0.dylib" "@executable_path/../Frameworks/libglib.framework/Versions/2.0.0/libglib"
++            -change "${PURPLE_LIBRARY_DIRS}/libgmodule-2.0.0.dylib" "@executable_path/../Frameworks/libgmodule.framework/Versions/2.0.0/libgmodule"
 +            -change "${PURPLE_LIBRARY_DIRS}/libgobject-2.0.0.dylib" "@executable_path/../Frameworks/libgobject.framework/Versions/2.0.0/libgobject"
 +            -change "/opt/homebrew/opt/gettext/lib/libintl.8.dylib" "@executable_path/../Frameworks/libintl.framework/Versions/8/libintl"
 +            -change "/opt/homebrew/opt/gdk-pixbuf/lib/libgdk_pixbuf-2.0.0.dylib" "@executable_path/../Frameworks/libgdk_pixbuf-2.0.0.dylib"
 +            "$<TARGET_FILE:${TARGET_NAME}>"
 +        COMMAND codesign --force --sign - "$<TARGET_FILE:${TARGET_NAME}>"
 +        COMMENT "Pointing ${TARGET_NAME} at the app bundle's libpurple and glib, then signing")
+     # libpurple only loads plugins named with G_MODULE_SUFFIX, which is "so" on macOS too
+     set_target_properties(${TARGET_NAME} PROPERTIES SUFFIX ".so")
  endif()
- 
- if (WIN32)
 diff --git a/glue/blist.c b/glue/blist.c
 index 48ccd40..9fa55f5 100644
 --- a/glue/blist.c
@@ -848,11 +771,11 @@ index 48ccd40..9fa55f5 100644
  
  /*
 diff --git a/glue/display_message.c b/glue/display_message.c
-index 7674529..2ea65d5 100644
+index 3953224..9b66536 100644
 --- a/glue/display_message.c
 +++ b/glue/display_message.c
-@@ -15,9 +15,9 @@ void gowhatsapp_display_text_message(
-     const gboolean escape
+@@ -14,9 +14,9 @@ void gowhatsapp_display_text_message(
+     const gchar * messageId
  ) {
      g_return_if_fail(account != NULL);
 -    
@@ -862,11 +785,11 @@ index 7674529..2ea65d5 100644
 +
      if (flags & PURPLE_MESSAGE_SYSTEM) {
          if (senderJid == NULL) {
-             senderJid = g_strdup("system"); // g_strdup needed since senderJid is freed by caller
-@@ -65,7 +65,27 @@ void gowhatsapp_display_text_message(
+             senderJid = "system";
+@@ -52,7 +52,27 @@ void gowhatsapp_display_text_message(
+     } else {
+         text_with_id = g_strdup(text); // MEMCHECK: released here (see below)
      }
- 
-     g_free(escaped_text);
 -    
 +
 +    // Let consumers associate the conversation line that is about to appear with
@@ -892,7 +815,7 @@ index 7674529..2ea65d5 100644
      if (isGroup) {
          gowhatsapp_enter_group_chat(connection, remoteJid, NULL);
          purple_serv_got_chat_in(connection, g_str_hash(remoteJid), senderJid, flags, text_with_id, timestamp);
-@@ -80,7 +100,7 @@ void gowhatsapp_display_text_message(
+@@ -67,7 +87,7 @@ void gowhatsapp_display_text_message(
              purple_conv_im_write(purple_conversation_get_im_data(conv), remoteJid, text_with_id, flags, timestamp);
          } else {
              if (purple_account_get_bool(account, GOWHATSAPP_UPDATE_BUDDY_ON_MESSAGE_OPTION, TRUE)) {
@@ -902,7 +825,7 @@ index 7674529..2ea65d5 100644
              purple_serv_got_im(connection, remoteJid, text_with_id, flags, timestamp);
          }
 diff --git a/glue/gowhatsapp.h b/glue/gowhatsapp.h
-index 0945d37..d17c4a6 100644
+index 1900e2e..ebfd07c 100644
 --- a/glue/gowhatsapp.h
 +++ b/glue/gowhatsapp.h
 @@ -4,6 +4,48 @@
@@ -1069,7 +992,7 @@ index 0336962..14e86aa 100644
          PurpleConvChatBuddyFlags flags = 0;
          purple_conv_chat_add_user(conv_chat, *participant_ptr, NULL, flags, FALSE);
 diff --git a/glue/handle_attachment.c b/glue/handle_attachment.c
-index ca9fdae..ef55d87 100644
+index 8b46e14..834709d 100644
 --- a/glue/handle_attachment.c
 +++ b/glue/handle_attachment.c
 @@ -1,4 +1,5 @@
@@ -1078,7 +1001,7 @@ index ca9fdae..ef55d87 100644
  #include "libwhatsmeow.h"
  #include "constants.h"
  #include "pixbuf.h"
-@@ -40,6 +41,80 @@ static void gowhatsapp_display_image_inline(gowhatsapp_message_t *gwamsg, const
+@@ -45,6 +46,80 @@ static void gowhatsapp_display_image_inline(gowhatsapp_message_t *gwamsg, const
      }
  }
  
@@ -1098,10 +1021,10 @@ index ca9fdae..ef55d87 100644
 +    if (seconds >= 0) {
 +        gchar *text = g_strdup_printf("<a href=\"file://%s\">Voice message (%d:%02d)</a>",
 +                                      wav_path, (int)(seconds / 60), (int)(seconds % 60));
-+        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId, FALSE);
++        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId);
 +        g_free(text);
 +    } else {
-+        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, "Received a voice message, but it could not be decoded.", gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId, TRUE);
++        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, "Received a voice message, but it could not be decoded.", gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId);
 +    }
 +    g_free(wav_path);
 +}
@@ -1133,7 +1056,7 @@ index ca9fdae..ef55d87 100644
 +    char *error = gowhatsapp_go_download_attachment(gwamsg->account, local_path, gwamsg->download_handle);
 +    gwamsg->download_handle = 0;
 +    if (error && error[0]) {
-+        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, error, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId, TRUE);
++        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, error, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId);
 +    } else {
 +        gowhatsapp_quarantine_downloaded_file(local_path);
 +        /* g_filename_to_uri percent-encodes spaces, '#' and '%' - a raw
@@ -1144,7 +1067,7 @@ index ca9fdae..ef55d87 100644
 +        gchar *uri = g_filename_to_uri(local_path, NULL, NULL);
 +        gchar *label = g_markup_escape_text(base, -1);
 +        gchar *text = g_strdup_printf("<a href=\"%s\">%s</a>", uri != NULL ? uri : "", label);
-+        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId, FALSE);
++        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId);
 +        g_free(text);
 +        g_free(label);
 +        g_free(uri);
@@ -1158,8 +1081,8 @@ index ca9fdae..ef55d87 100644
 +
  static void gowhatsapp_display_caption(gowhatsapp_message_t *gwamsg) {
      if (gwamsg->text && gwamsg->text[0]) {
-         gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, gwamsg->text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId, TRUE);
-@@ -53,6 +128,9 @@ static void xfer_init(PurpleXfer *xfer) {
+         gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, gwamsg->text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId);
+@@ -58,6 +133,9 @@ static void xfer_init(PurpleXfer *xfer) {
      PurpleAccount *account = purple_xfer_get_account(xfer);
      char *error = gowhatsapp_go_download_attachment(account, (char *)local_file_name, gwamsg->download_handle);
      // NOTE: gowhatsapp_go_delete_handle(gwamsg->download_handle) will be called via xfer_release
@@ -1169,18 +1092,26 @@ index ca9fdae..ef55d87 100644
      if (error && error[0]) {
          purple_xfer_error(purple_xfer_get_type(xfer), account, xfer->who, error); 
          purple_xfer_cancel_local(xfer);
-@@ -239,6 +317,7 @@ void download_to_templated_destination(gowhatsapp_message_t *gwamsg, const char
+@@ -251,6 +329,7 @@ void download_to_templated_destination(gowhatsapp_message_t *gwamsg, const char
      if (error && error[0]) {
-         gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, error, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId, TRUE);
+         gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, error, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId);
      } else {
 +        gowhatsapp_quarantine_downloaded_file(local_path);
          #ifndef WIN32
              if (purple_account_get_bool(gwamsg->account, GOWHATSAPP_ATTACHMENT_SYMLINK_OPTION, TRUE)) {
                  create_symlinks(gwamsg->account, local_path_template, gwamsg->timestamp, gwamsg->hash_hex, gwamsg->filename, gwamsg->extension, gwamsg->remoteJid, gwamsg->senderJid, chat_alias, buddy_alias, gwamsg->messageId, flags);
-@@ -258,25 +337,91 @@ void download_to_templated_destination(gowhatsapp_message_t *gwamsg, const char
+@@ -270,39 +349,91 @@ void download_to_templated_destination(gowhatsapp_message_t *gwamsg, const char
      g_free(local_path);
  }
  
+-static void download_to_temporary_directory(gowhatsapp_message_t *gwamsg) {
+-    // create a new file with a unique name: a fixed name in the shared temporary directory could have been prepared by someone else
+-    char *name_template = g_strdup_printf("whatsapp_image_XXXXXX%s", gwamsg->extension);
+-    char *local_path_tmp = NULL;
+-    GError *tmp_error = NULL;
+-    int fd = g_file_open_tmp(name_template, &local_path_tmp, &tmp_error);
+-    g_free(name_template);
+-    if (fd < 0) {
 +static gboolean gowhatsapp_is_video_mimetype(const char *mimetype) {
 +    return mimetype != NULL && g_str_has_prefix(mimetype, "video/");
 +}
@@ -1193,14 +1124,11 @@ index ca9fdae..ef55d87 100644
 + * a video in a group names the person, not the group. */
 +static void gowhatsapp_display_video_inline(gowhatsapp_message_t *gwamsg, const char *local_file_path) {
 +    gchar *text = g_strdup_printf("<a href=\"file://%s\">Video message</a>", local_file_path);
-+    gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId, FALSE);
++    gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId);
 +    g_free(text);
 +}
 +
- static gboolean download_to_temporary_directory(gowhatsapp_message_t *gwamsg) {
--    char *local_path_tmp = g_strdup(g_build_filename(g_get_tmp_dir(), g_strdup_printf("whatsapp_image_%s%s", gwamsg->hash_hex, gwamsg->extension), NULL));
--    char *error = gowhatsapp_go_download_attachment(gwamsg->account, local_path_tmp, gwamsg->download_handle);
--    gowhatsapp_go_delete_handle(gwamsg->download_handle);
++static gboolean download_to_temporary_directory(gowhatsapp_message_t *gwamsg) {
 +    const gboolean is_video = gowhatsapp_is_video_mimetype(gwamsg->mimetype);
 +    const gboolean is_voice = gowhatsapp_is_voice_mimetype(gwamsg->mimetype);
 +    /* Videos and images stay on disk under their content-hash names: a history
@@ -1221,7 +1149,12 @@ index ca9fdae..ef55d87 100644
 +    char *error = NULL;
 +    if (keep && g_file_test(local_path_tmp, G_FILE_TEST_EXISTS)) {
 +        //The very same bytes, by content hash; no need to fetch them twice
-+        gowhatsapp_go_delete_handle(gwamsg->download_handle);
+         gowhatsapp_go_delete_handle(gwamsg->download_handle);
+-        char *error = g_strdup_printf("Failed to create a temporary file: %s", tmp_error->message);
+-        gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, error, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId);
+-        g_free(error);
+-        g_error_free(tmp_error);
+-        return;
 +    } else {
 +        error = gowhatsapp_go_download_attachment(gwamsg->account, local_path_tmp, gwamsg->download_handle);
 +        gowhatsapp_go_delete_handle(gwamsg->download_handle);
@@ -1230,11 +1163,14 @@ index ca9fdae..ef55d87 100644
 +             * the kept files can be double-clicked in Finder later. */
 +            gowhatsapp_quarantine_downloaded_file(local_path_tmp);
 +        }
-+    }
+     }
+-    close(fd);
+-    char *error = gowhatsapp_go_download_attachment(gwamsg->account, local_path_tmp, gwamsg->download_handle);
+-    gowhatsapp_go_delete_handle(gwamsg->download_handle);
 +    gwamsg->download_handle = 0;
 +
      if (error && error[0]) {
-         gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, error, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId, TRUE);
+         gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, error, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, PURPLE_MESSAGE_ERROR, gwamsg->messageId);
      } else {
 -        gowhatsapp_display_image_inline(gwamsg, local_path_tmp);
 +        if (is_voice) {
@@ -1278,10 +1214,10 @@ index ca9fdae..ef55d87 100644
          if (local_path_template && local_path_template[0]) {
 diff --git a/glue/history.c b/glue/history.c
 new file mode 100644
-index 0000000..09fd16a
+index 0000000..5b84e66
 --- /dev/null
 +++ b/glue/history.c
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,111 @@
 +#include "gowhatsapp.h"
 +#include "constants.h"
 +#include "libwhatsmeow.h"
@@ -1311,17 +1247,14 @@ index 0000000..09fd16a
 + * It travels the ordinary display path so it carries its message id like any
 + * other message, but marked PURPLE_MESSAGE_DELAYED: a front-end can then show
 + * it as the old news it is rather than announcing it. Its text arrives
-+ * pre-composed from the Go part and is escaped here like any other.
++ * pre-composed and escaped from the Go part like any other message.
 + */
 +void
 +gowhatsapp_display_history_message(gowhatsapp_message_t *gwamsg) {
-+    /* A media replay arrives as ready-made HTML - a link at a file the live
-+     * path already downloaded - and must not be escaped into visible tags. */
-+    gboolean escape = (gwamsg->subtype != gowhatsapp_text_subtype_history_html);
 +    gowhatsapp_display_text_message(
 +        gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, gwamsg->text,
 +        gwamsg->timestamp, gwamsg->isGroup, FALSE, gwamsg->name,
-+        PURPLE_MESSAGE_DELAYED, gwamsg->messageId, escape
++        PURPLE_MESSAGE_DELAYED, gwamsg->messageId
 +    );
 +}
 +
@@ -1397,10 +1330,10 @@ index 0000000..09fd16a
 +    }
 +}
 diff --git a/glue/init.c b/glue/init.c
-index 5db04f0..84155ae 100644
+index 294bf62..6ee2349 100644
 --- a/glue/init.c
 +++ b/glue/init.c
-@@ -94,6 +94,27 @@ static GList * actions(PurplePlugin *plugin, gpointer context) {
+@@ -95,6 +95,27 @@ static GList * actions(PurplePlugin *plugin, gpointer context) {
  static gboolean
  libpurple2_plugin_load(PurplePlugin *plugin)
  {
@@ -1428,7 +1361,7 @@ index 5db04f0..84155ae 100644
      return TRUE;
  }
  
-@@ -101,6 +122,7 @@ static gboolean
+@@ -102,6 +123,7 @@ static gboolean
  libpurple2_plugin_unload(PurplePlugin *plugin)
  {
      purple_signals_disconnect_by_handle(plugin);
@@ -1437,10 +1370,10 @@ index 5db04f0..84155ae 100644
  }
  
 diff --git a/glue/login.c b/glue/login.c
-index 3f82f44..ea9da29 100644
+index 3856588..bd22d52 100644
 --- a/glue/login.c
 +++ b/glue/login.c
-@@ -21,6 +21,9 @@ gowhatsapp_login(PurpleAccount *account)
+@@ -20,6 +20,9 @@ gowhatsapp_login(PurpleAccount *account)
  
      // keep track on when the connection was (requested to be) established for discarding old messages
      wpd->connected_at_timestamp = time(NULL) - 1;
@@ -1450,7 +1383,7 @@ index 3f82f44..ea9da29 100644
      
      char *proxy_address = NULL;
      PurpleProxyInfo *proxy_info = purple_proxy_get_setup(account);
-@@ -64,6 +67,7 @@ gowhatsapp_login(PurpleAccount *account)
+@@ -63,6 +66,7 @@ gowhatsapp_login(PurpleAccount *account)
      g_free(proxy_address);
      
      gowhatsapp_receipts_init(pc);
@@ -1546,7 +1479,7 @@ index 500368b..f4ebe8b 100644
          option = purple_account_option_list_new( // MEMCHECK: account_options takes ownership
              "How to handle images",
 diff --git a/glue/presence.c b/glue/presence.c
-index 3955255..bfb84f5 100644
+index 6863208..eacc622 100644
 --- a/glue/presence.c
 +++ b/glue/presence.c
 @@ -29,6 +29,34 @@ gowhatsapp_handle_presence(PurpleAccount *account, char *remoteJid, char online,
@@ -1614,25 +1547,7 @@ index 3955255..bfb84f5 100644
          // TODO: use purple_buddy_icons_set_account_icon_timestamp instead of saving the time string
          const char *alias = purple_buddy_get_alias(buddy);
          // do not use alias if it is NULL, empty or containing directory separator (characters unfit for use in file-system are not checked or escaped)
-@@ -58,10 +102,13 @@ gowhatsapp_handle_profile_picture(gowhatsapp_message_t *gwamsg)
-         char *hash = ""; // not set for profile pictures
-         char *local_file_path = gowhatsapp_attachment_fill_template(local_path_template, timestamp, hash, "profile", ".jpg", gwamsg->remoteJid, gwamsg->remoteJid, buddy_alias, buddy_alias, gwamsg->messageId, PURPLE_MESSAGE_RECV);
-         char *local_directory = g_path_get_dirname(local_file_path);
--        if (0 == g_mkdir_with_parents(local_directory, 0x755)) {
--            GError* error;
--            gboolean success = g_file_set_contents(local_file_path, gwamsg->blob, gwamsg->blobsize, &error);
--            // success not checked, errors ignored silently
-+        if (0 == g_mkdir_with_parents(local_directory, 0755)) {
-+            /* must start as NULL: g_file_set_contents refuses a non-NULL *error
-+             * outright, and stack garbage here skipped the write at random */
-+            GError* error = NULL;
-+            g_file_set_contents(local_file_path, gwamsg->blob, gwamsg->blobsize, &error);
-+            // failure is ignored deliberately; the profile picture returns
-+            g_clear_error(&error);
-         }
-         g_free(local_directory);
-         g_free(local_file_path);
-@@ -137,12 +184,39 @@ gowhatsapp_subscribe_presence_updates(PurpleAccount *account, PurpleBuddy *buddy
+@@ -138,12 +182,39 @@ gowhatsapp_subscribe_presence_updates(PurpleAccount *account, PurpleBuddy *buddy
      }
  }
  
@@ -1676,7 +1591,7 @@ index 3955255..bfb84f5 100644
      }
  }
 diff --git a/glue/process_message.c b/glue/process_message.c
-index 1d53d9b..80811a8 100644
+index be20534..db6f3f9 100644
 --- a/glue/process_message.c
 +++ b/glue/process_message.c
 @@ -25,16 +25,27 @@ static gboolean gowhatsapp_message_is_old(gowhatsapp_message_t *gwamsg) {
@@ -1747,7 +1662,7 @@ index 1d53d9b..80811a8 100644
 +                // deliberately exempt from the discard-old-messages gate
 +                gowhatsapp_display_history_message(gwamsg);
 +            } else if (!gowhatsapp_message_is_old(gwamsg)) {
-                 gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, gwamsg->text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId, TRUE);
+                 gowhatsapp_display_text_message(gwamsg->account, gwamsg->senderJid, gwamsg->remoteJid, gwamsg->text, gwamsg->timestamp, gwamsg->isGroup, gwamsg->isOutgoing, gwamsg->name, 0, gwamsg->messageId);
              }
              break;
 @@ -141,8 +169,22 @@ gowhatsapp_process_message(gowhatsapp_message_t *gwamsg)
@@ -1983,7 +1898,7 @@ index 8969a79..4fb80e3 100644
  gowhatsapp_receipts_init(PurpleConnection *pc) {
      if (!conversation_updated_signal) {
 diff --git a/glue/send_file.c b/glue/send_file.c
-index 7858f5c..8ade536 100644
+index 7858f5c..b526279 100644
 --- a/glue/send_file.c
 +++ b/glue/send_file.c
 @@ -1,5 +1,39 @@
@@ -2016,7 +1931,7 @@ index 7858f5c..8ade536 100644
 +         * identifier, "120363...@g.us", where every other message we send shows our name. The account
 +         * name is also what gowhatsapp_display_text_message compares against to decide that this is an
 +         * outgoing message rather than an incoming one. */
-+        gowhatsapp_display_text_message(account, purple_account_get_username(account), who, text, time(NULL), isGroup, TRUE, NULL, PURPLE_MESSAGE_IMAGES, NULL, FALSE);
++        gowhatsapp_display_text_message(account, purple_account_get_username(account), who, text, time(NULL), isGroup, TRUE, NULL, PURPLE_MESSAGE_IMAGES, NULL);
 +        g_free(text);
 +        purple_imgstore_unref_by_id(img_id);
 +    } else {
@@ -2045,10 +1960,10 @@ index 7858f5c..8ade536 100644
      }
      // TODO: display error if conv or who are NULL
 diff --git a/glue/send_message.c b/glue/send_message.c
-index 3a08315..c066ac8 100644
+index 2afab1c..4d1b7e1 100644
 --- a/glue/send_message.c
 +++ b/glue/send_message.c
-@@ -3,19 +3,34 @@
+@@ -3,10 +3,26 @@
  
  static int
  send_message(PurpleConnection *pc, const gchar *who, const gchar *message, gboolean is_group) {
@@ -2064,38 +1979,26 @@ index 3a08315..c066ac8 100644
 +        purple_conversation_set_data(conv, GOWHATSAPP_EDIT_TARGET_KEY, NULL);
 +    }
 +
-     char *msg = NULL;
-     if (purple_account_get_bool(purple_connection_get_account(pc), GOWHATSAPP_BRIDGE_COMPATIBILITY_OPTION, FALSE)) {
-         // Bridge Mode: Spectrum allegedly does not do HTML and bitlbee is probably plain-text anyways, so use message as it is, preserving new-lines
-         // see https://github.com/hoehermann/purple-gowhatsapp/issues/257
-         msg = g_strdup(message);
--    } {
-+    } else {
-         // Strip HTML similar to these reasons: https://github.com/majn/telegram-purple/issues/12 and https://github.com/majn/telegram-purple/commit/fffe7519d7269cf4e5029a65086897c77f5283ac
-         // Note: This turns newlines into spaces and <br> tags into newlines
-         msg = purple_markup_strip_html(message);
-     }
      PurpleAccount *account = purple_connection_get_account(pc);
      char *w = (char *)who; // cgo does not suport const
--    int ret = gowhatsapp_go_send_message(account, w, msg, is_group);
+     char *m = (char *)message; // cgo does not suport const
+-    return gowhatsapp_go_send_message(account, w, m, is_group);
 +    int ret = edit_target
-+        ? gowhatsapp_go_send_edit(account, w, msg, is_group, edit_target)
-+        : gowhatsapp_go_send_message(account, w, msg, is_group);
++        ? gowhatsapp_go_send_edit(account, w, m, is_group, edit_target)
++        : gowhatsapp_go_send_message(account, w, m, is_group);
 +    g_free(edit_target);
-     g_free(msg);
-     return ret;
++    return ret;
  }
+ 
+ int
 diff --git a/groups.go b/groups.go
-index acdf515..96e336c 100644
+index ed3d97c..18f410e 100644
 --- a/groups.go
 +++ b/groups.go
-@@ -16,9 +16,16 @@ import (
+@@ -16,6 +16,14 @@ import (
  func (handler *Handler) query_group_participants_retry(group_jid types.JID, seconds_backoff int, max_retries int, retry_count int) []types.GroupParticipant {
  	group, err := handler.client.GetGroupInfo(context.TODO(), group_jid)
  	if err == nil && group != nil {
--		if retry_count > 0 {
--			purple_update_group(handler.account, group)
--		} else {
 +		// Participants by phone number, as the list of joined groups already names them. In a
 +		// group that addresses its members anonymously the server names them by LID, and a LID is
 +		// nobody in the buddy list: seated under one, a participant shows neither name nor picture.
@@ -2104,16 +2007,13 @@ index acdf515..96e336c 100644
 +		group.Participants = handler.groupChatParticipantsLidToPn(group.Participants, "group chat participants query")
 +		// always feed the full group info (name included) back to purple,
 +		// so conversation titles resolve even on the first fetch
-+		purple_update_group(handler.account, group)
-+		if retry_count == 0 {
+ 		purple_update_group(handler.account, group)
+ 		if retry_count == 0 {
  			return group.Participants
- 		}
- 	} else {
-@@ -34,3 +41,34 @@ func (handler *Handler) query_group_participants_retry(group_jid types.JID, seco
- 	}
+@@ -34,6 +42,37 @@ func (handler *Handler) query_group_participants_retry(group_jid types.JID, seco
  	return []types.GroupParticipant{}
  }
-+
+ 
 +/*
 + * This function queries the list of joined groups from WhatsApp servers and feeds it to purple.
 + * In case of failure (e.g. due to timeout), it waits and retries a few times, then gives up.
@@ -2144,6 +2044,10 @@ index acdf515..96e336c 100644
 +	// emit an empty group message to denote end of list
 +	purple_update_group(handler.account, nil)
 +}
++
+ /*
+  * Channel (newsletter) messages carry no name of the channel.
+  * Fetch the names of all subscribed channels so their chats do not show the raw JID.
 diff --git a/handle_contact.go b/handle_contact.go
 new file mode 100644
 index 0000000..f093b47
@@ -2253,7 +2157,7 @@ index 0000000..f093b47
 +}
 diff --git a/handle_history.go b/handle_history.go
 new file mode 100644
-index 0000000..dfe7c66
+index 0000000..5bbc25d
 --- /dev/null
 +++ b/handle_history.go
 @@ -0,0 +1,544 @@
@@ -2554,7 +2458,7 @@ index 0000000..dfe7c66
 +			/* Into the cache under its id, so replies and reactions can name a
 +			 * history line as readily as a live one; ids already cached are
 +			 * skipped there, and one persist at the end covers the burst. */
-+			handler.add_to_cache_unpersisted(evt.Message, evt.Info.ID, chat, sender, evt.Info.Timestamp)
++			handler.add_to_cache_unpersisted(evt.Message, evt.Info.ID, chat, sender, evt.Info.MessageSource, evt.Info.Timestamp)
 +			if evt.Info.Timestamp.After(newestFromPhone) {
 +				newestFromPhone = evt.Info.Timestamp
 +			}
@@ -2802,12 +2706,22 @@ index 0000000..dfe7c66
 +	return "[Sent " + what + ".]"
 +}
 diff --git a/handle_message.go b/handle_message.go
-index 2adc92f..00e49b0 100644
+index 69cdc61..e9b1e22 100644
 --- a/handle_message.go
 +++ b/handle_message.go
-@@ -74,9 +74,15 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
- 	info.MessageSource.Chat = handler.lidToPn(info.MessageSource.Chat, "handling message chat")
- 	info.MessageSource.Sender = handler.lidToPn(info.MessageSource.Sender, "handling message sender")
+@@ -128,6 +128,9 @@ func (handler *Handler) describe_cached_message(id string) string {
+ 			if cached_message.Message.DocumentMessage != nil {
+ 				message_type = "document"
+ 			}
++			if cached_message.Message.ContactMessage != nil || cached_message.Message.ContactsArrayMessage != nil {
++				message_type = "contact card"
++			}
+ 			quote = fmt.Sprintf("%s from %s", message_type, cached_message.Timestamp.Format(time.RFC822))
+ 		}
+ 	}
+@@ -181,9 +184,15 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
+ 		return
+ 	}
  	isEdit := false
 +	editTarget := ""
  	{
@@ -2820,8 +2734,8 @@ index 2adc92f..00e49b0 100644
 +				editTarget = pm.GetKey().GetID()
  				message = em
  				isEdit = true
- 			}
-@@ -115,6 +121,16 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
+ 			} else if pm.Type != nil && pm.GetType() == waE2E.ProtocolMessage_REVOKE {
+@@ -237,6 +246,16 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
  	{
  		rm := message.GetReactionMessage()
  		if rm != nil && rm.Text != nil && rm.Key != nil && rm.Key.ID != nil {
@@ -2835,20 +2749,10 @@ index 2adc92f..00e49b0 100644
 +			if setting != C.GoString(C.GOWHATSAPP_REACTION_DISPLAY_CHOICE_TEXT) {
 +				return
 +			}
- 			quote := fmt.Sprintf("unknown message with ID %s", rm.Key.GetID())
- 			cached_message := handler.lookup_cached_message_by_id(rm.Key.GetID())
- 			if cached_message != nil {
-@@ -149,6 +165,9 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
- 					if cached_message.Message.DocumentMessage != nil {
- 						message_type = "document"
- 					}
-+					if cached_message.Message.ContactMessage != nil || cached_message.Message.ContactsArrayMessage != nil {
-+						message_type = "contact card"
-+					}
- 					quote = fmt.Sprintf("%s from %s", message_type, cached_message.Timestamp.Format(time.RFC822))
- 				}
- 			}
-@@ -159,6 +178,28 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
+ 			quote := handler.describe_cached_message(rm.Key.GetID())
+ 			if *rm.Text == "" {
+ 				text += fmt.Sprintf("removed their reaction to %s.", quote)
+@@ -245,6 +264,28 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
  			}
  		}
  	}
@@ -2877,7 +2781,27 @@ index 2adc92f..00e49b0 100644
  	{
  		pcm := GetAnyPollCreationMessage(message)
  		if pcm != nil {
-@@ -189,7 +230,7 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
+@@ -270,27 +311,12 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
+ 			}
+ 		}
+ 	}
+-	{
+-		if lm := message.GetLocationMessage(); lm != nil {
+-			text = format_location(lm)
+-		}
+-		if cm := message.GetContactMessage(); cm != nil {
+-			text = format_contact(cm.GetDisplayName(), cm.GetVcard())
+-		}
+-		if cam := message.GetContactsArrayMessage(); cam != nil {
+-			contacts := make([]string, 0, len(cam.GetContacts()))
+-			for _, cm := range cam.GetContacts() {
+-				contacts = append(contacts, format_contact(cm.GetDisplayName(), cm.GetVcard()))
+-			}
+-			text = strings.Join(contacts, "\n")
+-		}
+-	}
+ 	{
+ 		pum := message.GetPollUpdateMessage()
  		if pum != nil {
  			cached_message := handler.lookup_cached_message_by_id(pum.GetPollCreationMessageKey().GetID())
  			if cached_message == nil {
@@ -2886,7 +2810,7 @@ index 2adc92f..00e49b0 100644
  			} else {
  				decrypted, err := handler.client.DecryptPollVote(context.TODO(), evt)
  				if err != nil {
-@@ -231,11 +272,29 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
+@@ -332,12 +358,30 @@ func (handler *Handler) handle_message(message *waE2E.Message, info types.Messag
  		}
  	}
  	if text != "" {
@@ -2907,6 +2831,7 @@ index 2adc92f..00e49b0 100644
 +		if isEdit && text != "" {
  			text = "[EDIT] " + text
  		}
+ 		text := escape_text(text)
  		// note: info.PushName always denotes the sender (not the chat)
 -		purple_display_text_message(handler.account, info.MessageSource.Chat.ToNonAD().String(), info.MessageSource.IsGroup, false, info.MessageSource.Sender.ToNonAD().String(), &info.PushName, info.Timestamp, text, &info.ID)
 +		// Business accounts often have no push name; their verified name stands in.
@@ -2979,11 +2904,11 @@ index 0000000..05cb8f3
 +	purple_receipt(handler.account, recipient.ToNonAD().String(), ownJid, isGroup, send_response.Timestamp, C.char(C.gowhatsapp_receipt_type_sent), send_response.ID)
 +}
 diff --git a/handler.go b/handler.go
-index 9ac8a0f..5bf0abf 100644
+index 8fc74cb..74c9056 100644
 --- a/handler.go
 +++ b/handler.go
-@@ -9,9 +9,11 @@ import (
- 	"context"
+@@ -8,9 +8,11 @@ import "C"
+ import (
  	"fmt"
  	"net/http"
 +	"sync"
@@ -2994,7 +2919,7 @@ index 9ac8a0f..5bf0abf 100644
  	"go.mau.fi/whatsmeow/store/sqlstore"
  	"go.mau.fi/whatsmeow/types"
  	"go.mau.fi/whatsmeow/types/events"
-@@ -29,9 +31,12 @@ type Handler struct {
+@@ -28,8 +30,11 @@ type Handler struct {
  	client           *whatsmeow.Client
  	deferredReceipts map[types.JID]map[types.JID][]types.MessageID // holds ID and sender of a received message so the receipt can be sent later.
  	cachedMessages   []CachedMessage                               // for looking up reactions and quotes
@@ -3002,12 +2927,11 @@ index 9ac8a0f..5bf0abf 100644
 +	cacheFilePath    string                                        // where cachedMessages are persisted
  	pictureRequests  chan ProfilePictureRequest
  	httpClient       *http.Client // for executing picture requests
- 	blocklist        *types.Blocklist
 +	historyRequests  map[string]*historyRequest // chats a history request was recently sent for, see request_history
  }
  
  /*
-@@ -67,6 +72,14 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
+@@ -65,6 +70,14 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
  		// TODO: find out how this is related to the PushNameSetting event
  		jid := handler.lidToPn(evt.JID, "handling message chat")
  		purple_update_name(handler.account, jid.ToNonAD().String(), evt.NewPushName)
@@ -3022,20 +2946,21 @@ index 9ac8a0f..5bf0abf 100644
  	case *events.Connected:
  		// connected – start downloading profile pictures now.
  		go handler.profile_picture_downloader()
-@@ -94,11 +107,7 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
+@@ -88,12 +101,7 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
  	case *events.Message:
  		handler.handle_message(evt.Message, evt.Info, evt)
  	case *events.Receipt:
--		if evt.Type == types.ReceiptTypeRead || evt.Type == types.ReceiptTypeReadSelf {
+-		switch evt.Type {
+-		case types.ReceiptTypeRead, types.ReceiptTypeReadSelf:
 -			log.Infof("%v was read by %s at %s", evt.MessageIDs, evt.SourceString(), evt.Timestamp)
--		} else if evt.Type == types.ReceiptTypeDelivered {
+-		case types.ReceiptTypeDelivered:
 -			log.Infof("%s was delivered to %s at %s", evt.MessageIDs[0], evt.SourceString(), evt.Timestamp)
 -		}
 +		handler.handle_receipt(evt)
  	case *events.Presence:
  		handler.handle_presence(evt)
  	case *events.ChatPresence:
-@@ -116,7 +125,11 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
+@@ -111,7 +119,11 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
  				}
  			}
  		}
@@ -3048,7 +2973,7 @@ index 9ac8a0f..5bf0abf 100644
  	case *events.AppState:
  		log.Debugf("App state event: %+v / %+v", evt.Index, evt.SyncActionValue)
  	case *events.LoggedOut:
-@@ -139,14 +152,14 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
+@@ -134,14 +146,14 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
  		bcm := evt.BasicCallMeta
  		chat := handler.lidToPn(bcm.From, "handling call offer")
  		sender := handler.lidToPn(bcm.CallCreator, "handling call offer")
@@ -3065,24 +2990,24 @@ index 9ac8a0f..5bf0abf 100644
  		purple_display_text_message(handler.account, chat.ToNonAD().String(), true, false, sender.ToNonAD().String(), nil, bcm.Timestamp, text, nil)
  	case *events.CallRelayLatency:
  		// related to calls. ignore silently.
-@@ -168,7 +181,14 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
- 		info := evt.Info
- 		source := info.MessageSource
- 		text := fmt.Sprintf("sent an undecryptable %s message. Check the message on your main device.", evt.UnavailableType)
--		purple_display_text_message(handler.account, source.Chat.ToNonAD().String(), source.IsGroup, false, source.Sender.ToNonAD().String(), &info.PushName, info.Timestamp, text, &info.ID)
-+		senderName := info.PushName
-+		if senderName == "" && info.VerifiedName != nil {
-+			senderName = info.VerifiedName.Details.GetVerifiedName()
-+		}
-+		// deliberately without the message id: with the automatic rerequest the
-+		// real message follows under the same id, and receipts, reactions and
-+		// replies must resolve to it, not to this notice
-+		purple_display_text_message(handler.account, source.Chat.ToNonAD().String(), source.IsGroup, false, source.Sender.ToNonAD().String(), &senderName, info.Timestamp, text, nil)
+@@ -170,7 +182,14 @@ func (handler *Handler) eventHandler(rawEvt interface{}) {
+ 				unavailable_type = fmt.Sprintf(" %s", evt.UnavailableType)
+ 			}
+ 			text := fmt.Sprintf("sent an undecryptable%s message. The message might arrive here later.", unavailable_type)
+-			purple_display_text_message(handler.account, source.Chat.ToNonAD().String(), source.IsGroup, false, source.Sender.ToNonAD().String(), &info.PushName, info.Timestamp, text, &info.ID)
++			senderName := info.PushName
++			if senderName == "" && info.VerifiedName != nil {
++				senderName = info.VerifiedName.Details.GetVerifiedName()
++			}
++			// deliberately without the message id: with the automatic rerequest the
++			// real message follows under the same id, and receipts, reactions and
++			// replies must resolve to it, not to this notice
++			purple_display_text_message(handler.account, source.Chat.ToNonAD().String(), source.IsGroup, false, source.Sender.ToNonAD().String(), &senderName, info.Timestamp, text, nil)
+ 		}
  	default:
  		log.Warnf("Event type not handled: %#v", rawEvt)
- 	}
 diff --git a/login.go b/login.go
-index fe775ef..4cf1573 100644
+index 69d6a84..d16e931 100644
 --- a/login.go
 +++ b/login.go
 @@ -17,7 +17,6 @@ import (
@@ -3136,14 +3061,14 @@ index fe775ef..4cf1573 100644
  	if proxy_address != "" {
  		handler.client.SetProxyAddress(proxy_address)
 diff --git a/message_cache.go b/message_cache.go
-index 758ead0..f9f64aa 100644
+index 33718fb..a46449b 100644
 --- a/message_cache.go
 +++ b/message_cache.go
-@@ -28,6 +28,16 @@ type CachedMessage struct {
+@@ -29,6 +29,16 @@ type CachedMessage struct {
   * Useful for replying to a specific message and for displaying relevant information when dealing with reactions.
   */
- func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID, chat types.JID, sender types.JID, timestamp time.Time) {
-+	handler.add_to_cache_unpersisted(message, id, chat, sender, timestamp)
+ func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID, chat types.JID, sender types.JID, source types.MessageSource, timestamp time.Time) {
++	handler.add_to_cache_unpersisted(message, id, chat, sender, source, timestamp)
 +	handler.persist_cache()
 +}
 +
@@ -3152,11 +3077,11 @@ index 758ead0..f9f64aa 100644
 + * hundreds of additions arrive in one burst and one persist_cache at the end
 + * covers them all.
 + */
-+func (handler *Handler) add_to_cache_unpersisted(message *waE2E.Message, id types.MessageID, chat types.JID, sender types.JID, timestamp time.Time) {
++func (handler *Handler) add_to_cache_unpersisted(message *waE2E.Message, id types.MessageID, chat types.JID, sender types.JID, source types.MessageSource, timestamp time.Time) {
  	if message.GetReactionMessage() != nil {
  		// ReactionMessage cannot be referred to, do not cache
  		return
-@@ -38,6 +48,15 @@ func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID,
+@@ -39,6 +49,15 @@ func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID,
  		// TODO: find out which fields of message are actually needed for creating qouted messages
  		etm.ContextInfo.QuotedMessage.MessageContextInfo = nil
  	}
@@ -3172,7 +3097,7 @@ index 758ead0..f9f64aa 100644
  	handler.cachedMessages = append(handler.cachedMessages, CachedMessage{
  		// an in-place copy of the message must be created field-by-field due to protobuf demanding exclusive authority or something (mutexes are involved)
  		Message: waE2E.Message{
-@@ -49,6 +68,8 @@ func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID,
+@@ -50,6 +69,8 @@ func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID,
  			AudioMessage:          message.AudioMessage,
  			StickerMessage:        message.StickerMessage,
  			DocumentMessage:       message.DocumentMessage,
@@ -3181,8 +3106,8 @@ index 758ead0..f9f64aa 100644
  			PollCreationMessage:   message.PollCreationMessage,
  			PollCreationMessageV2: message.PollCreationMessageV2,
  			PollCreationMessageV3: message.PollCreationMessageV3,
-@@ -61,11 +82,20 @@ func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID,
- 		// TODO: also add FromMe and IsGroup since they are necessary for BuildPollVote
+@@ -62,11 +83,20 @@ func (handler *Handler) add_to_cache(message *waE2E.Message, id types.MessageID,
+ 		Timestamp: timestamp,
  	})
  	// from https://www.delftstack.com/howto/go/queue-implementation-in-golang/
 -	if len(handler.cachedMessages) > purple_get_int(handler.account, C.GOWHATSAPP_MESSAGE_CACHE_SIZE_OPTION, 0) {
@@ -3333,7 +3258,7 @@ index 98da276..659a287 100644
  	if evt.Unavailable {
  		purple_update_presence(handler.account, who, false, evt.LastSeen)
 diff --git a/profile.go b/profile.go
-index 38a4281..318f744 100644
+index 4a2672d..63db4a5 100644
 --- a/profile.go
 +++ b/profile.go
 @@ -21,7 +21,7 @@ type ProfilePictureRequest struct {
@@ -3358,10 +3283,10 @@ index 38a4281..318f744 100644
  		ppi, _ := handler.client.GetProfilePictureInfo(
  			context.TODO(),
 diff --git a/scripts/go.cmake b/scripts/go.cmake
-index 4ed28d2..8e7a1fd 100644
+index bdd9e3e..8940727 100644
 --- a/scripts/go.cmake
 +++ b/scripts/go.cmake
-@@ -73,21 +73,14 @@ endif()
+@@ -72,21 +72,14 @@ endif()
  
  # build cgo library
  # partly taken from https://github.com/mutse/go-cmake
@@ -3391,7 +3316,7 @@ index 4ed28d2..8e7a1fd 100644
    ${CMAKE_SOURCE_DIR}/bridge.h
    ${CMAKE_SOURCE_DIR}/constants.c
 diff --git a/send_file.go b/send_file.go
-index 709d012..3bb3370 100644
+index 250ea08..634f136 100644
 --- a/send_file.go
 +++ b/send_file.go
 @@ -21,11 +21,18 @@ import (
@@ -3414,22 +3339,22 @@ index 709d012..3bb3370 100644
  	data, err := os.ReadFile(filename)
  	if err != nil {
  		return fmt.Sprintf("Failed to open %s: %v", filename, err)
-@@ -81,6 +88,7 @@ func (handler *Handler) send_file_bytes(recipient types.JID, isGroup bool, data
- 		return fmt.Errorf("error sending file: %v", err)
+@@ -94,6 +101,7 @@ func (handler *Handler) send_file_bytes(recipient types.JID, isGroup bool, data
  	}
- 	handler.add_to_cache(msg, send_response.ID, recipient, send_response.Sender, send_response.Timestamp)
-+	handler.receipt_sent(recipient, recipient.Server == types.GroupServer, send_response)
- 	return nil
+ 	msg.Conversation = &filename // this ends up in the cache, so the message may be looked up by the name of the file
+ 	handler.add_to_cache(msg, send_response.ID, recipient, send_response.Sender, types.MessageSource{Chat: recipient, Sender: send_response.Sender, IsFromMe: true, IsGroup: isGroup}, send_response.Timestamp)
++	handler.receipt_sent(recipient, isGroup, send_response)
+ 	return &send_response, nil
  }
  
 diff --git a/send_message.go b/send_message.go
-index c447251..bbe6a48 100644
+index c0f8b20..5d05edf 100644
 --- a/send_message.go
 +++ b/send_message.go
-@@ -69,6 +69,41 @@ func (handler *Handler) prepare_reply(chat types.JID, text string) (bool, *Cache
-  *
-  * Returns true on success.
-  */
+@@ -149,6 +149,46 @@ func (handler *Handler) send_poll_vote(recipient types.JID, isGroup bool, poll_r
+ 	return true
+ }
+ 
 +/*
 + * Replaces a message already sent with different text (the counterpart of XEP-0308).
 + * WhatsApp only applies an edit for about a quarter of an hour after the original was
@@ -3445,8 +3370,13 @@ index c447251..bbe6a48 100644
 +	if targetId == "" || message == "" {
 +		return -1
 +	}
++	body_text, image_ids, err := decompose_html(message)
++	if err != nil || len(image_ids) > 0 || body_text == "" {
++		purple_display_system_message(handler.account, recipient.ToNonAD().String(), isGroup, "An edit can carry text only.")
++		return -1
++	}
 +
-+	edit := handler.client.BuildEdit(recipient, targetId, &waE2E.Message{Conversation: &message})
++	edit := handler.client.BuildEdit(recipient, targetId, &waE2E.Message{Conversation: &body_text})
 +	send_response, err := handler.client.SendMessage(context.Background(), recipient, edit)
 +	if err != nil {
 +		purple_display_system_message(handler.account, recipient.ToNonAD().String(), isGroup,
@@ -3460,26 +3390,18 @@ index c447251..bbe6a48 100644
 +	 * the line it drew for the original rather than waiting for an echo that names a
 +	 * message it has never seen. */
 +	purple_message_corrected(handler.account, recipient.ToNonAD().String(), isGroup,
-+		handler.client.Store.ID.ToNonAD().String(), true, targetId, message, send_response.Timestamp)
++		handler.client.Store.ID.ToNonAD().String(), true, targetId, body_text, send_response.Timestamp)
 +
 +	return 1
 +}
 +
- func (handler *Handler) send_text_message(recipient types.JID, isGroup bool, message string) bool {
- 	msg := &waE2E.Message{Conversation: &message}
- 	expiration_days := purple_get_int(handler.account, C.GOWHATSAPP_EXPIRATION_OPTION, 0)
-@@ -120,6 +155,7 @@ func (handler *Handler) send_text_message(recipient types.JID, isGroup bool, mes
- 			purple_display_text_message(handler.account, recipientJid, isGroup, true, ownJid, nil, send_response.Timestamp, message, &msgID)
+ /*
+  * Sends a plain text message to a recipient.
+  *
+@@ -242,6 +282,7 @@ func (handler *Handler) send_text_message(recipient types.JID, isGroup bool, pan
+ 			purple_display_text_message(handler.account, recipientJid, isGroup, true, ownJid, nil, send_response.Timestamp, pango_message, &msgID)
  		}
- 		handler.add_to_cache(msg, send_response.ID, recipient, send_response.Sender, send_response.Timestamp)
-+		handler.receipt_sent(recipient, isGroup, send_response)
- 		return true
- 	}
- }
-@@ -270,6 +306,7 @@ func (handler *Handler) send_link_message(recipient types.JID, isGroup bool, lin
- 		purple_display_system_message(handler.account, recipient.ToNonAD().String(), isGroup, fmt.Sprintf("%s has been forwarded.", link)) // TODO: do not omit message ID in this particular case
- 		msg.Conversation = &link                                                                                                           // hack to preserve link in cache
- 		handler.add_to_cache(msg, send_response.ID, recipient, send_response.Sender, send_response.Timestamp)
+ 		handler.add_to_cache(msg, send_response.ID, recipient, send_response.Sender, types.MessageSource{Chat: recipient, Sender: send_response.Sender, IsFromMe: true, IsGroup: isGroup}, send_response.Timestamp)
 +		handler.receipt_sent(recipient, isGroup, send_response)
  		return true
  	}

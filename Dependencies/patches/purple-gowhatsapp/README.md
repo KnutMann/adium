@@ -3,18 +3,18 @@
 `Dependencies/source` is not under version control, so this patch is the only record in this
 repository of what `PurplePlugins/libwhatsmeow.so` was built from.
 
-Base revision: `b618ef56d09f516958f89156cbdec0e9c2b82347` (2026-09-16) of
-<https://github.com/hoehermann/purple-gowhatsapp>, branch `whatsmeow`, the last commit before the
-1.26.0 release, whose own commit the patch includes. Upstream had merged our PR #273
+Base revision: `ea8f9053ddf646d09820be5bb630f7e7f7bc18dc` (2026-11-26) of
+<https://github.com/hoehermann/purple-gowhatsapp>, branch `whatsmeow`, two commits after the
+1.28.0 release, whose own commit the patch includes. Upstream had merged our PR #273
 in August (PNGs travel as image messages, confirmed by the maintainer on Electron, iOS and Android;
-WebP is silently swallowed by WhatsApp itself), and the merge of 17 September brought the combined
-branch up to this base. Upstream is active, so the patch is expected to be rebased rather than
-carried forever. The working checkout also has a remote `knutmann` pointing at
+WebP is silently swallowed by WhatsApp itself); the merge of 17 September brought the combined
+branch up to 1.26.0 and the merge of 30 November 2026 up to this base. Upstream is active, so the
+patch is expected to be rebased rather than carried forever. The working checkout also has a remote `knutmann` pointing at
 <https://github.com/KnutMann/purple-gowhatsapp>, where the single purpose branches are pushed. The
 combined branch these changes live on is `adium-adaptations-v2`. The patch is written with
-`git diff b618ef5 adium-adaptations-v2`, one diff rather than a series, because the branch merges
-upstream in September and a series cannot carry that merge; applied on the base it reproduces the
-tree the plug-in was built from, checked by tree hash on 31 October 2026.
+`git diff ea8f905 adium-adaptations-v2`, one diff rather than a series, because the branch merges
+upstream twice and a series cannot carry a merge; applied on the base it reproduces the
+tree the plug-in was built from, checked by tree hash on 30 November 2026.
 
 ## adium.patch
 
@@ -115,13 +115,13 @@ which builds, copies the result into PurplePlugins/ and verifies it. By hand it 
 
     cd Dependencies/source/purple-gowhatsapp
     git apply ../../patches/purple-gowhatsapp/adium.patch     # if starting from a fresh checkout
-    cmake --build build
+    cmake --build build     # glue/CMakeLists.txt points the result at the bundle's frameworks and signs it
 
-Then, and this step is not optional:
+Then copy it into place and check it:
 
     ./Dependencies/patches/purple-gowhatsapp/relink_for_bundle.sh
 
-The script copies the result over `PurplePlugins/libwhatsmeow.so`, rewrites the absolute paths cmake
-recorded so everything resolves inside the bundle, signs it, and refuses to finish if any absolute
-path remains. Skipping it loads second copies of glib, libpurple and gettext into a process that
+The script copies `build/glue/libwhatsmeow.so` (named .so since upstream 1.28.0) over
+`PurplePlugins/libwhatsmeow.so`, rewrites any absolute path cmake left behind so everything resolves
+inside the bundle, signs it, and refuses to finish if any absolute path remains. Skipping it loads second copies of glib, libpurple and gettext into a process that
 already has them, and the failures that follow are confusing out of all proportion to the cause.

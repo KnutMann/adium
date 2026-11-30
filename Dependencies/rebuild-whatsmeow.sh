@@ -24,7 +24,7 @@ echo "== building"
 cmake --build "$SRC/build"
 
 echo "== shipping"
-cp "$SRC/build/glue/libwhatsmeow.dylib" "$REPO/PurplePlugins/libwhatsmeow.so"
+cp "$SRC/build/glue/libwhatsmeow.so" "$REPO/PurplePlugins/libwhatsmeow.so"
 
 echo "== verifying"
 exec "$REPO/Utilities/verify-purple-plugins.sh"
